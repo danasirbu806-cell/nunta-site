@@ -15,7 +15,6 @@
   --accent-ink:#ffffff;
   --line:#eadcd3;
 }
-/* Forțăm culorile bej/luminoase indiferent de setările dispozitivului */
 html, body {
   color-scheme: light !important;
 }
@@ -91,34 +90,62 @@ p{margin:0 0 16px;color:var(--ink)}
 #qr img,#qr canvas{display:block;margin:0 auto}
 .small{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted)}
 
-/* Input ascuns pentru galeria telefonului */
 #file-input { display: none; }
 .upload-status { font-family: system-ui,sans-serif; font-size: 14px; color: var(--accent); margin-top: 10px; font-weight: 500; display: none; }
 
-/* Panou dedicat deținătorului */
-.admin-card {
-  background: #f4ece4;
-  border: 1px dashed var(--accent);
-  border-radius: 14px;
-  padding: 16px;
-  margin-top: 30px;
-  font-family: system-ui, sans-serif;
-  font-size: 13px;
-  color: var(--muted);
-  text-align: left;
-}
-.admin-card h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-  color: var(--ink);
-}
-
-/* Gestionare pagini */
 .page{display:none}
 .page.active{display:block}
 
 .gallery-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:12px;margin-top:20px}
-.gallery-item{background:var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:system-ui,sans-serif;font-size:14px}
+.gallery-item{
+  background:var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  aspect-ratio:1/1;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.gallery-item img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.item-actions{
+  position:absolute;
+  bottom:8px;
+  left:8px;
+  right:8px;
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+}
+.action-btn{
+  background:rgba(59, 47, 47, 0.85);
+  color:#fff;
+  border:none;
+  padding:5px 8px;
+  border-radius:6px;
+  font-size:11px;
+  cursor:pointer;
+  font-family:system-ui,sans-serif;
+  transition:background 0.2s;
+  flex:1;
+}
+.action-btn:hover{
+  background:var(--accent);
+}
+.delete-btn:hover{
+  background:#b94a4a !important;
+}
+.empty-gallery{
+  grid-column: span 2;
+  font-family:system-ui,sans-serif;
+  color:var(--muted);
+  font-size:14px;
+  padding:20px;
+}
 </style>
 </head>
 <body>
@@ -139,18 +166,17 @@ p{margin:0 0 16px;color:var(--ink)}
       <p>Ați făcut poze sau videoclipuri minunate? Încărcați-le aici pentru a păstra toate amintirile într-un singur loc. Vă mulțumim din suflet!</p>
       
       <div class="btn-group">
-        <!-- Input nativ ascuns pentru a selecta poze direct din galeria telefonului -->
-        <input type="file" id="file-input" accept="image/*,video/*" multiple>
+        <input type="file" id="file-input" accept="image/*" multiple>
         <button class="btn" onclick="triggerDeviceGallery()">📷 Încarcă din galeria ta</button>
-        <div id="upload-status" class="upload-status">Mulțumim! Pozele au fost selectate cu succes.</div>
+        <div id="upload-status" class="upload-status">Pozele au fost adăugate și salvate cu succes!</div>
 
         <button class="btn btn-secondary" onclick="switchPage('galerie')">✨ Vezi galeria live</button>
       </div>
 
       <ol class="steps">
         <li>Apasă butonul de încărcare</li>
-        <li>Alege pozele sau videoclipurile din galeria ta</li>
-        <li>Gata! Amintirile sunt pregătite</li>
+        <li>Alege pozele din galeria ta</li>
+        <li>Rămân salvate în siguranță pe pagină</li>
       </ol>
     </section>
 
@@ -160,13 +186,6 @@ p{margin:0 0 16px;color:var(--ink)}
       <div id="qr"></div>
       <p class="small" id="qr-desc">Direcționează către această pagină</p>
     </section>
-
-    <!-- SECȚIUNE EXCLUSIVĂ PENTRU TINE (DEȚINĂTORUL) -->
-    <div class="admin-card">
-      <h3>🔒 Panou deținător</h3>
-      <p style="margin:0 0 8px;">Aici ai acces rapid la folderul tău Google Drive unde poți descărca pozele pe calculator:</p>
-      <a id="admin-link" href="https://drive.google.com/drive/folders/1UXTRGrKNcg0lEbxM5GdxRjWgCbLE99-G?usp=sharing" target="_blank" rel="noopener" style="color: var(--accent); font-weight: bold; text-decoration: underline;">Deschide folderul de stocare Google Drive</a>
-    </div>
 
   </div>
 
@@ -178,13 +197,14 @@ p{margin:0 0 16px;color:var(--ink)}
 
     <section class="card">
       <h2>Fotografii încărcate</h2>
-      <p class="small">Aici vor apărea pozele postate de invitați.</p>
+      <p class="small">Pozele sunt salvate automat. Poți descărca sau șterge oricare dintre ele.</p>
       
-      <div class="gallery-grid">
-        <div class="gallery-item">Moment 1</div>
-        <div class="gallery-item">Moment 2</div>
-        <div class="gallery-item">Moment 3</div>
-        <div class="gallery-item">Moment 4</div>
+      <div class="btn-group" style="margin-bottom: 15px;">
+        <button class="btn btn-secondary" id="download-all-btn" style="display:none;" onclick="downloadAllPhotos()">📥 Descarcă toate pozele</button>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid">
+        <div class="empty-gallery" id="empty-msg">Nicio poză încărcată momentan. Fii primul care adaugă o amintire!</div>
       </div>
 
       <div class="btn-group" style="margin-top:25px;">
@@ -202,7 +222,6 @@ var WEDDING_DATE = "12 septembrie 2027";
 document.getElementById("names").textContent = COUPLE;
 document.getElementById("date").textContent = WEDDING_DATE;
 
-// Generare Cod QR pentru pagina curentă (așa cum ai cerut inițial)
 var qrTargetUrl = location.href.split("#")[0];
 try {
   new QRCode(document.getElementById("qr"), {
@@ -217,21 +236,134 @@ try {
   document.getElementById("qr").textContent = "Codul QR nu a putut fi generat.";
 }
 
-// Funcție care deschide galeria nativă a telefonului invitatului
 function triggerDeviceGallery() {
   document.getElementById('file-input').click();
 }
 
-// Acțiune când invitatul selectează pozele din telefon
+// Încărcăm pozele salvate anterior din memoria locală (va fi gol la început)
+var uploadedPhotos = JSON.parse(localStorage.getItem('wedding_photos')) || [];
+renderGallery();
+
+// Gestionarea fișierelor noi adăugate
 document.getElementById('file-input').addEventListener('change', function(event) {
-  if (event.target.files.length > 0) {
+  var files = event.target.files;
+  if (files && files.length > 0) {
     var statusEl = document.getElementById('upload-status');
     statusEl.style.display = 'block';
-    statusEl.textContent = "Ai selectat " + event.target.files.length + " poză(e) din galerie. Mulțumim!";
+    statusEl.textContent = "Se procesează " + files.length + " fișier(e)...";
+
+    let processed = 0;
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (file.type.startsWith('image/')) {
+        var reader = new FileReader();
+        reader.onload = (function(fName) {
+          return function(e) {
+            var dataUrl = e.target.result;
+            uploadedPhotos.unshift({ id: Date.now() + Math.random(), name: fName || "amintire-nunta.jpg", url: dataUrl });
+            processed++;
+            
+            if (processed === files.length || i === files.length) {
+              saveAndRender();
+              statusEl.textContent = "Pozele au fost adăugate și salvate în siguranță!";
+            }
+          };
+        })(file.name);
+        reader.readAsDataURL(file);
+      }
+    }
   }
 });
 
-// Funcție pentru navigarea între pagini
+// Funcție pentru salvarea în localStorage și reîmprospătarea galeriei
+function saveAndRender() {
+  try {
+    localStorage.setItem('wedding_photos', JSON.stringify(uploadedPhotos));
+  } catch (err) {
+    console.error("Memoria locală este plină sau nu a putut salva:", err);
+  }
+  renderGallery();
+}
+
+// Funcție pentru ștergerea unei poze pe baza ID-ului unic
+function deletePhoto(id) {
+  if (confirm("Sigur doriți să ștergeți această fotografie?")) {
+    uploadedPhotos = uploadedPhotos.filter(photo => photo.id !== id);
+    saveAndRender();
+  }
+}
+
+// Funcție pentru randarea dinamică a galeriei
+function renderGallery() {
+  var grid = document.getElementById('gallery-grid');
+  var emptyMsg = document.getElementById('empty-msg');
+  var downloadAllBtn = document.getElementById('download-all-btn');
+
+  if (uploadedPhotos.length > 0) {
+    if (emptyMsg) emptyMsg.style.display = 'none';
+    downloadAllBtn.style.display = 'block';
+    
+    grid.innerHTML = '';
+    
+    uploadedPhotos.forEach((photo) => {
+      var itemDiv = document.createElement('div');
+      itemDiv.className = 'gallery-item';
+
+      var img = document.createElement('img');
+      img.src = photo.url;
+      img.alt = photo.name;
+
+      var actionsDiv = document.createElement('div');
+      actionsDiv.className = 'item-actions';
+
+      // Buton descărcare
+      var dlBtn = document.createElement('button');
+      dlBtn.className = 'action-btn';
+      dlBtn.textContent = '📥 Descarcă';
+      dlBtn.onclick = function() {
+        var a = document.createElement('a');
+        a.href = photo.url;
+        a.download = photo.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+
+      // Buton ștergere
+      var delBtn = document.createElement('button');
+      delBtn.className = 'action-btn delete-btn';
+      delBtn.textContent = '🗑️ Șterge';
+      delBtn.onclick = function() {
+        deletePhoto(photo.id);
+      };
+
+      actionsDiv.appendChild(dlBtn);
+      actionsDiv.appendChild(delBtn);
+
+      itemDiv.appendChild(img);
+      itemDiv.appendChild(actionsDiv);
+      grid.appendChild(itemDiv);
+    });
+  } else {
+    if (emptyMsg) emptyMsg.style.display = 'block';
+    downloadAllBtn.style.display = 'none';
+  }
+}
+
+// Descărcarea tuturor pozelor salvate
+function downloadAllPhotos() {
+  uploadedPhotos.forEach((photo, index) => {
+    setTimeout(() => {
+      var a = document.createElement('a');
+      a.href = photo.url;
+      a.download = photo.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }, index * 300);
+  });
+}
+
 function switchPage(pageId) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + pageId).classList.add('active');
