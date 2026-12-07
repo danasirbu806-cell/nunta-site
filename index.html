@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Librărie QR Code -->
+    <!-- Librărie QR Code Sigură -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -136,10 +136,10 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* PAGINA 1: ACASĂ & QR */
+        /* PAGINA 1: ACASĂ & QR & GALERIE FOTO CUPLU */
         .hero {
             text-align: center;
-            padding: 3.5rem 2rem;
+            padding: 3rem 2rem;
             background: var(--card-bg);
             border-radius: 28px;
             box-shadow: var(--shadow);
@@ -169,11 +169,11 @@
         }
 
         .hero h1 {
-            font-size: clamp(3rem, 7vw, 4.8rem);
+            font-size: clamp(2.8rem, 6vw, 4.5rem);
             font-weight: 600;
             color: var(--midnight-lagoon);
             line-height: 1.1;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1rem;
         }
 
         .hero h1 span {
@@ -184,10 +184,37 @@
 
         .hero p {
             max-width: 620px;
-            margin: 0 auto 2.2rem;
+            margin: 0 auto 1.8rem;
             color: var(--midnight-lagoon);
             opacity: 0.88;
             font-size: 1.05rem;
+        }
+
+        /* Grid fotografii de cuplu pe prima pagină */
+        .couple-photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin: 2rem 0;
+        }
+
+        .couple-photo-item {
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 4 / 5;
+            box-shadow: 0 8px 20px rgba(45, 58, 71, 0.12);
+            border: 3px solid var(--white);
+            transition: transform 0.3s ease;
+        }
+
+        .couple-photo-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .couple-photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .cta-group {
@@ -195,6 +222,7 @@
             justify-content: center;
             gap: 1rem;
             flex-wrap: wrap;
+            margin-top: 1.5rem;
         }
 
         .btn-primary {
@@ -284,7 +312,7 @@
 
         .qr-box-wrapper {
             background: var(--white);
-            padding: 1.5rem;
+            padding: 1.2rem;
             border-radius: 22px;
             border: 2px dashed var(--misty-sky);
             display: flex;
@@ -294,9 +322,9 @@
         }
 
         #qrcode {
-            padding: 10px;
             background: var(--white);
-            border-radius: 12px;
+            padding: 5px;
+            border-radius: 10px;
         }
 
         .qr-caption {
@@ -649,15 +677,29 @@
     </header>
 
     <main>
-        <!-- PAGINA 1: PAGINA PRINCIPALĂ -->
+        <!-- PAGINA 1: PAGINA PRINCIPALĂ CU FOTOGRAFIILE VOASTRE -->
         <section id="page-home" class="page active">
             <div class="hero">
-                <div class="subtitle">Amintiri surprinse de voi</div>
+                <div class="subtitle">Povestea noastră de iubire</div>
                 <h1>Ionela <span>&</span> Danil</h1>
                 <p>
                     Bine ați venit la nunta noastră! Fiecare zâmbet, dans și moment frumos surprins de voi este o comoară pentru noi. 
                     Încărcați fotografiile făcute astăzi direct în albumul nostru comun.
                 </p>
+
+                <!-- Cele 3 fotografii de cuplu -->
+                <div class="couple-photos-grid">
+                    <div class="couple-photo-item">
+                        <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=600&auto=format&fit=crop" alt="Ionela și Danil 1">
+                    </div>
+                    <div class="couple-photo-item">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600&auto=format&fit=crop" alt="Ionela și Danil 2">
+                    </div>
+                    <div class="couple-photo-item">
+                        <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=600&auto=format&fit=crop" alt="Ionela și Danil 3">
+                    </div>
+                </div>
+
                 <div class="cta-group">
                     <button class="btn-primary" onclick="navigateTo('galerie')">
                         📸 Deschide Albumul & Încarcă Poze
@@ -751,9 +793,9 @@
     </footer>
 
     <script>
-        // --- CONFIGURARE SUPABASE ---
-        const SUPABASE_URL = 'SUPABASE_URL_AICI'; // Înlocuiește cu URL-ul tău din proiectul Supabase
-        const SUPABASE_ANON_KEY = 'SUPABASE_ANON_KEY_AICI'; // Înlocuiește cu cheia Anon/Public din Supabase
+        // --- CONFIGURARE SUPABASE (Înlocuiește cu datele tale) ---
+        const SUPABASE_URL = 'SUPABASE_URL_AICI'; 
+        const SUPABASE_ANON_KEY = 'SUPABASE_ANON_KEY_AICI'; 
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // --- NAVIGARE ÎNTRE PAGINI & PARAMETRU QR (?page=galerie) ---
@@ -778,7 +820,7 @@
             }
         }
 
-        // --- GENERARE COD QR ---
+        // --- GENERARE COD QR CU LIBRĂRIA LOCALĂ ---
         function getGalleryUrl() {
             const baseUrl = window.location.href.split('?')[0];
             return baseUrl + '?page=galerie';
@@ -786,15 +828,17 @@
 
         function initQRCode() {
             const qrContainer = document.getElementById('qrcode');
-            qrContainer.innerHTML = '';
-            new QRCode(qrContainer, {
-                text: getGalleryUrl(),
-                width: 170,
-                height: 170,
-                colorDark: "#2D3A47",
-                colorLight: "#FFFFFF",
-                correctLevel: QRCode.CorrectLevel.H
-            });
+            if (qrContainer) {
+                qrContainer.innerHTML = '';
+                new QRCode(qrContainer, {
+                    text: getGalleryUrl(),
+                    width: 160,
+                    height: 160,
+                    colorDark: "#2D3A47",
+                    colorLight: "#FFFFFF",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
         }
 
         // Descarcă un card elegant PNG pentru print pe mese
@@ -854,7 +898,6 @@
 
         let selectedFiles = [];
 
-        // Selectare fișiere & previzualizare
         const fileInput = document.getElementById('fileInput');
         const previewStrip = document.getElementById('previewStrip');
         const dropZone = document.getElementById('dropZone');
@@ -908,19 +951,16 @@
                     const fileName = `${Date.now()}_${Math.random().toString(36.substring(2, 7))}.${fileExt}`;
                     const filePath = `${fileName}`;
 
-                    // 1. Upload în Storage
                     const { error: uploadError } = await supabaseClient.storage
                         .from('nunta-poze')
                         .upload(filePath, file);
 
                     if (uploadError) throw uploadError;
 
-                    // 2. Obținere URL public
                     const { data: { publicUrl } } = supabaseClient.storage
                         .from('nunta-poze')
                         .getPublicUrl(filePath);
 
-                    // 3. Salvare în baza de date
                     const { error: dbError } = await supabaseClient
                         .from('photos')
                         .insert([
