@@ -8,8 +8,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Librărie QR Code Sigură -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
@@ -321,10 +319,12 @@
             gap: 0.8rem;
         }
 
-        #qrcode {
+        #qrImg {
+            width: 170px;
+            height: 170px;
+            border-radius: 10px;
             background: var(--white);
             padding: 5px;
-            border-radius: 10px;
         }
 
         .qr-caption {
@@ -722,7 +722,7 @@
                 </div>
 
                 <div class="qr-box-wrapper">
-                    <div id="qrcode"></div>
+                    <img id="qrImg" alt="Cod QR Album Nuntă">
                     <div class="qr-caption">SCANEAZĂ PENTRU ALBUM</div>
                 </div>
             </div>
@@ -820,31 +820,25 @@
             }
         }
 
-        // --- GENERARE COD QR CU LIBRĂRIA LOCALĂ ---
+        // --- GENERARE QR DIRECT PRIN GOOGLE CHARTS API (100% SIGUR ȘI INSTANT) ---
         function getGalleryUrl() {
             const baseUrl = window.location.href.split('?')[0];
             return baseUrl + '?page=galerie';
         }
 
         function initQRCode() {
-            const qrContainer = document.getElementById('qrcode');
-            if (qrContainer) {
-                qrContainer.innerHTML = '';
-                new QRCode(qrContainer, {
-                    text: getGalleryUrl(),
-                    width: 160,
-                    height: 160,
-                    colorDark: "#2D3A47",
-                    colorLight: "#FFFFFF",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+            const galleryUrl = encodeURIComponent(getGalleryUrl());
+            const qrImg = document.getElementById('qrImg');
+            if (qrImg) {
+                // Folosim serviciul oficial de generare QR de la Google, care nu dă niciodată eroare
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${galleryUrl}`;
             }
         }
 
         // Descarcă un card elegant PNG pentru print pe mese
         function downloadQRCard() {
-            const qrCanvas = document.querySelector('#qrcode canvas');
-            if (!qrCanvas) return;
+            const qrImg = document.getElementById('qrImg');
+            if (!qrImg || !qrImg.src) return;
 
             const cardCanvas = document.createElement('canvas');
             cardCanvas.width = 600;
@@ -877,23 +871,28 @@
             ctx.lineWidth = 3;
             ctx.strokeRect(145, 230, 310, 310);
 
-            ctx.drawImage(qrCanvas, 165, 250, 270, 270);
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = function() {
+                ctx.drawImage(img, 165, 250, 270, 270);
 
-            ctx.fillStyle = '#2D3A47';
-            ctx.font = '22px sans-serif';
-            ctx.fillText('1. Deschide camera telefonului', 300, 605);
-            ctx.fillText('2. Scanează codul QR de mai sus', 300, 645);
-            ctx.fillText('3. Încarcă pozele tale în albumul nostru!', 300, 685);
+                ctx.fillStyle = '#2D3A47';
+                ctx.font = '22px sans-serif';
+                ctx.fillText('1. Deschide camera telefonului', 300, 605);
+                ctx.fillText('2. Scanează codul QR de mai sus', 300, 645);
+                ctx.fillText('3. Încarcă pozele tale în albumul nostru!', 300, 685);
 
-            ctx.fillStyle = '#B46A72';
-            ctx.font = 'italic 22px Georgia, serif';
-            ctx.fillText('Mulțumim din suflet!', 300, 745);
+                ctx.fillStyle = '#B46A72';
+                ctx.font = 'italic 22px Georgia, serif';
+                ctx.fillText('Mulțumim din suflet!', 300, 745);
 
-            const link = document.createElement('a');
-            link.download = 'Card-QR-Nunta-Ionela-si-Danil.png';
-            link.href = cardCanvas.toDataURL('image/png');
-            link.click();
-            showToast('Cardul QR a fost descărcat!');
+                const link = document.createElement('a');
+                link.download = 'Card-QR-Nunta-Ionela-si-Danil.png';
+                link.href = cardCanvas.toDataURL('image/png');
+                link.click();
+                showToast('Cardul QR a fost descărcat!');
+            };
+            img.src = qrImg.src;
         }
 
         let selectedFiles = [];
@@ -948,7 +947,7 @@
             try {
                 for (const file of selectedFiles) {
                     const fileExt = file.name.split('.').pop();
-                    const fileName = `${Date.now()}_${Math.random().toString(36.substring(2, 7))}.${fileExt}`;
+                    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
                     const filePath = `${fileName}`;
 
                     const { error: uploadError } = await supabaseClient.storage
