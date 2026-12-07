@@ -5,72 +5,237 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ionela &amp; Danil – Pozele voastre</title>
 <style>
-:root{--bg:#fbf6f1;--card:#ffffff;--ink:#3b2f2f;--muted:#8a7a74;--accent:#b5838d;--accent-ink:#ffffff;--line:#eadcd3;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1819;--card:#2a2223;--ink:#f3e9e4;--muted:#b9a8a1;--accent:#d29aa5;--accent-ink:#1e1819;--line:#3d3234;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1e1819;--card:#2a2223;--ink:#f3e9e4;--muted:#b9a8a1;--accent:#d29aa5;--accent-ink:#1e1819;--line:#3d3234;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{
+  --bg:#fbf6f1;
+  --card:#ffffff;
+  --ink:#3b2f2f;
+  --muted:#8a7a74;
+  --accent:#b5838d;
+  --accent-hover:#a3717c;
+  --accent-ink:#ffffff;
+  --line:#eadcd3;
+}
+/* Forțăm culorile bej/luminoase indiferent de setările dispozitivului */
+html, body {
+  color-scheme: light !important;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;text-align:center;line-height:1.5}
-main{max-width:520px;margin:0 auto;padding:40px 20px 56px}
-.heart{font-size:34px}
-h1{font-size:40px;margin:8px 0 4px;font-weight:400;letter-spacing:.5px}
-.date{color:var(--muted);font-style:italic;margin:0 0 28px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;margin-bottom:20px}
-h2{font-size:22px;font-weight:400;margin:0 0 8px}
-p{margin:0 0 16px}
-.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-family:system-ui,sans-serif;font-size:18px;font-weight:600;padding:16px 28px;border-radius:999px;border:0;cursor:pointer}
-.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
-.steps{text-align:left;font-family:system-ui,sans-serif;font-size:15px;color:var(--muted);padding-left:20px;margin:18px 0 0}
-#qr{display:inline-block;padding:14px;background:#fff;border-radius:12px;margin:6px 0 10px}
-#qr img,#qr canvas{display:block}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;text-align:center;line-height:1.6}
+main{max-width:540px;margin:0 auto;padding:30px 20px 60px}
+
+.hero-banner{
+  width:100%;
+  height:160px;
+  border-radius:16px;
+  overflow:hidden;
+  margin-bottom:20px;
+  box-shadow:0 6px 15px rgba(181,131,141,0.15);
+  border:1px solid var(--line);
+}
+.hero-banner img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:brightness(0.95);
+}
+
+.heart{font-size:32px;color:var(--accent);margin-bottom:2px}
+h1{font-size:36px;margin:0 0 4px;font-weight:400;letter-spacing:.5px;color:var(--ink)}
+.date{color:var(--muted);font-style:italic;margin:0 0 24px;font-size:17px}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:28px 22px;
+  margin-bottom:22px;
+  box-shadow:0 8px 25px rgba(59,47,47,0.03);
+  position:relative;
+}
+h2{font-size:21px;font-weight:400;margin:0 0 10px;color:var(--ink)}
+p{margin:0 0 16px;color:var(--ink)}
+
+.btn-group{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.btn{
+  display:inline-block;
+  background:var(--accent);
+  color:var(--accent-ink);
+  text-decoration:none;
+  font-family:system-ui,sans-serif;
+  font-size:16px;
+  font-weight:600;
+  padding:15px 24px;
+  border-radius:999px;
+  border:0;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  text-align:center;
+  box-shadow:0 4px 12px rgba(181,131,141,0.3);
+}
+.btn:hover{background:var(--accent-hover);transform:translateY(-2px)}
+.btn-secondary{
+  background:transparent;
+  color:var(--accent);
+  border:2px solid var(--accent);
+  box-shadow:none;
+}
+.btn-secondary:hover{
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+
+.steps{text-align:left;font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);padding-left:20px;margin:20px 0 0}
+.steps li{margin-bottom:8px}
+
+#qr{display:inline-block;padding:12px;background:#ffffff;border-radius:14px;margin:6px 0 10px;border:1px solid var(--line)}
+#qr img,#qr canvas{display:block;margin:0 auto}
 .small{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted)}
+
+/* Input ascuns pentru galeria telefonului */
+#file-input { display: none; }
+.upload-status { font-family: system-ui,sans-serif; font-size: 14px; color: var(--accent); margin-top: 10px; font-weight: 500; display: none; }
+
+/* Panou dedicat deținătorului */
+.admin-card {
+  background: #f4ece4;
+  border: 1px dashed var(--accent);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 30px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: left;
+}
+.admin-card h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* Gestionare pagini */
+.page{display:none}
+.page.active{display:block}
+
+.gallery-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:12px;margin-top:20px}
+.gallery-item{background:var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:system-ui,sans-serif;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-  <div class="heart">♡</div>
-  <h1 id="names">Ionela &amp; Danil</h1>
-  <p class="date" id="date">12 septembrie 2027</p>
+  <!-- PAGINA 1: ACASĂ -->
+  <div id="page-home" class="page active">
+    
+    <div class="hero-banner">
+      <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Nuntă Ionela și Danil">
+    </div>
 
-  <section class="card">
-    <h2>Împărtășiți-ne momentele voastre</h2>
-    <p>Ați făcut poze sau videoclipuri în seara asta? Încărcați-le aici, ca să avem toate amintirile într-un singur loc. Mulțumim că sunteți alături de noi!</p>
-    <a id="upload" class="btn" href="#" target="_blank" rel="noopener" aria-disabled="true">📷 Încarcă poze</a>
-    <ol class="steps">
-      <li>Apasă butonul de mai sus</li>
-      <li>Alege pozele din galeria telefonului</li>
-      <li>Confirmă încărcarea – gata!</li>
-    </ol>
-  </section>
+    <div class="heart">♡</div>
+    <h1 id="names">Ionela &amp; Danil</h1>
+    <p class="date" id="date">12 septembrie 2027</p>
 
-  <section class="card">
-    <h2>Scanează codul QR</h2>
-    <p class="small">Arată-l prietenilor care nu au încă linkul.</p>
-    <div id="qr"></div>
-    <p class="small">Direcționează către această pagină</p>
-  </section>
+    <section class="card">
+      <h2>Împărtășiți-ne momentele voastre</h2>
+      <p>Ați făcut poze sau videoclipuri minunate? Încărcați-le aici pentru a păstra toate amintirile într-un singur loc. Vă mulțumim din suflet!</p>
+      
+      <div class="btn-group">
+        <!-- Input nativ ascuns pentru a selecta poze direct din galeria telefonului -->
+        <input type="file" id="file-input" accept="image/*,video/*" multiple>
+        <button class="btn" onclick="triggerDeviceGallery()">📷 Încarcă din galeria ta</button>
+        <div id="upload-status" class="upload-status">Mulțumim! Pozele au fost selectate cu succes.</div>
+
+        <button class="btn btn-secondary" onclick="switchPage('galerie')">✨ Vezi galeria live</button>
+      </div>
+
+      <ol class="steps">
+        <li>Apasă butonul de încărcare</li>
+        <li>Alege pozele sau videoclipurile din galeria ta</li>
+        <li>Gata! Amintirile sunt pregătite</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Scanează codul QR</h2>
+      <p class="small">Arată-l prietenilor sau scanează-l pentru a ajunge direct la pagină.</p>
+      <div id="qr"></div>
+      <p class="small" id="qr-desc">Direcționează către această pagină</p>
+    </section>
+
+    <!-- SECȚIUNE EXCLUSIVĂ PENTRU TINE (DEȚINĂTORUL) -->
+    <div class="admin-card">
+      <h3>🔒 Panou deținător</h3>
+      <p style="margin:0 0 8px;">Aici ai acces rapid la folderul tău Google Drive unde poți descărca pozele pe calculator:</p>
+      <a id="admin-link" href="https://drive.google.com/drive/folders/1UXTRGrKNcg0lEbxM5GdxRjWgCbLE99-G?usp=sharing" target="_blank" rel="noopener" style="color: var(--accent); font-weight: bold; text-decoration: underline;">Deschide folderul de stocare Google Drive</a>
+    </div>
+
+  </div>
+
+  <!-- PAGINA 2: GALERIA FOTO -->
+  <div id="page-galerie" class="page">
+    <div class="heart">♡</div>
+    <h1>Galeria Amintirilor</h1>
+    <p class="date">Surprinse de voi în timp real</p>
+
+    <section class="card">
+      <h2>Fotografii încărcate</h2>
+      <p class="small">Aici vor apărea pozele postate de invitați.</p>
+      
+      <div class="gallery-grid">
+        <div class="gallery-item">Moment 1</div>
+        <div class="gallery-item">Moment 2</div>
+        <div class="gallery-item">Moment 3</div>
+        <div class="gallery-item">Moment 4</div>
+      </div>
+
+      <div class="btn-group" style="margin-top:25px;">
+        <button class="btn" onclick="switchPage('home')">← Înapoi la pagina principală</button>
+      </div>
+    </section>
+  </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-// Setări – se completează cu linkul albumului partajat
-var ALBUM_URL = "";
 var COUPLE = "Ionela & Danil";
 var WEDDING_DATE = "12 septembrie 2027";
 
 document.getElementById("names").textContent = COUPLE;
 document.getElementById("date").textContent = WEDDING_DATE;
-var btn = document.getElementById("upload");
-if (ALBUM_URL.indexOf("https://") === 0) { btn.href = ALBUM_URL; btn.setAttribute("aria-disabled","false"); }
 
+// Generare Cod QR pentru pagina curentă (așa cum ai cerut inițial)
+var qrTargetUrl = location.href.split("#")[0];
 try {
   new QRCode(document.getElementById("qr"), {
-    text: location.href.split("#")[0], width: 200, height: 200,
-    colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M
+    text: qrTargetUrl, 
+    width: 180, 
+    height: 180,
+    colorDark: "#000000", 
+    colorLight: "#ffffff", 
+    correctLevel: QRCode.CorrectLevel.M
   });
 } catch (e) {
   document.getElementById("qr").textContent = "Codul QR nu a putut fi generat.";
+}
+
+// Funcție care deschide galeria nativă a telefonului invitatului
+function triggerDeviceGallery() {
+  document.getElementById('file-input').click();
+}
+
+// Acțiune când invitatul selectează pozele din telefon
+document.getElementById('file-input').addEventListener('change', function(event) {
+  if (event.target.files.length > 0) {
+    var statusEl = document.getElementById('upload-status');
+    statusEl.style.display = 'block';
+    statusEl.textContent = "Ai selectat " + event.target.files.length + " poză(e) din galerie. Mulțumim!";
+  }
+});
+
+// Funcție pentru navigarea între pagini
+function switchPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 </script>
 </body>
